@@ -2,6 +2,17 @@
 #   export SILICONFLOW_API_KEY=sk-你的密钥   # 硅基流动平台的 API 密钥
 #   export MODEL_NAME=模型ID                  # 可选，如 zai-org/GLM-5.2；不设则默认 Qwen/Qwen2.5-7B-Instruct
 # 协议说明：本脚本通过 OpenAI 兼容协议（/v1/chat/completions）访问硅基流动（SiliconFlow）平台。
+#
+# 从工具定义到运行结果 4 步流程：
+# 步骤 1：定义搜索工具
+#     实现 internet_search 函数，示例使用 Tavily，提供 query、max_results、topic 入参，用于联网检索资料
+# 步骤 2：撰写系统提示词
+#     设定角色：专业研究员，规定 Agent 的行为目标、输出规范
+# 步骤 3：创建 Agent
+#     调用 create_deep_agent，传入模型、绑定上面定义好的工具列表、传入系统提示词
+# 步骤 4：运行 Agent
+#     使用 agent.invoke()，传入 messages 对话消息，驱动 Agent 执行推理、调用工具、返回结果
+
 
 import os
 from langchain_openai import ChatOpenAI
@@ -15,7 +26,8 @@ model = ChatOpenAI(
     base_url="https://api.siliconflow.cn/v1",
 )
 
-def get_weather(city: str) -> str:
+# 工具定义三要素：参数类型标注、Docstring、默认值
+def get_weather(city: str) -> str: 
     """Get weather for a given city."""
     return f"It's always sunny in {city}!"
 
